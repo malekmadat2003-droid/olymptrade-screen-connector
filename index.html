@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olymptrade Screen Connector</title>
+<style>
+body {
+  background:#101820;
+  color:white;
+  font-family:Arial,sans-serif;
+  padding:20px;
+}
+button {
+  background:#16c784;
+  color:#07130e;
+  border:0;
+  padding:15px;
+  border-radius:10px;
+  font-size:16px;
+  width:100%;
+  margin:10px 0;
+}
+video {
+  width:100%;
+  background:#222;
+  border-radius:10px;
+}
+#status {
+  color:#ffd166;
+  line-height:1.5;
+}
+</style>
+</head>
+<body>
+
+<h2>OLYMPTRADE AI CONNECTOR</h2>
+<p>Pengujian akses berbagi layar.</p>
+
+<button id="start">UJI AKSES LAYAR</button>
+<button id="stop">HENTIKAN</button>
+
+<p id="status">Status: Belum diuji.</p>
+<video id="screen" autoplay playsinline muted></video>
+
+<script>
+const video = document.getElementById("screen");
+const statusText = document.getElementById("status");
+let stream = null;
+
+document.getElementById("start").onclick = async () => {
+  if (!navigator.mediaDevices ||
+      !navigator.mediaDevices.getDisplayMedia) {
+    statusText.textContent =
+      "Browser ini belum mendukung akses berbagi layar.";
+    return;
+  }
+
+  try {
+    stream = await navigator.mediaDevices.getDisplayMedia({
+      video: true,
+      audio: false
+    });
+
+    video.srcObject = stream;
+    statusText.textContent =
+      "Berhasil mendapatkan izin berbagi layar. Ini belum berarti AI sudah membaca grafik.";
+
+    stream.getVideoTracks()[0].onended = stopScreen;
+  } catch (error) {
+    statusText.textContent =
+      "Akses gagal atau dibatalkan: " + error.message;
+  }
+};
+
+function stopScreen() {
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
+    stream = null;
+  }
+  video.srcObject = null;
+  statusText.textContent = "Berbagi layar dihentikan.";
+}
+
+document.getElementById("stop").onclick = stopScreen;
+</script>
+
+</body>
+</html>
